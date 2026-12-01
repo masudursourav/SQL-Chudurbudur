@@ -10,7 +10,7 @@ export const TABLES_INFO: TableInfo[] = [
   {
     name: 'cha_stall',
     label: 'চায়ের দোকান · Cha stall',
-    columns: ['id', 'sale_date', 'day_name', 'shift', 'item', 'cups', 'price_per_cup', 'revenue', 'customer', 'sugar_level'],
+    columns: ['id', 'sale_date', 'day_name', 'shift', 'item', 'item_count', 'unit_price', 'revenue', 'customer', 'sugar_level'],
     note: 'চা, সিঙাড়া, সমোচা — দোকানের হিসাব',
   },
   {

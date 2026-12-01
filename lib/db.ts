@@ -48,7 +48,7 @@ function classifySqlError(message: string): QueryErrorCode {
 const SCHEMA = `
 CREATE TABLE cha_stall (
   id INTEGER PRIMARY KEY, sale_date TEXT, day_name TEXT, shift TEXT,
-  item TEXT, cups INTEGER, price_per_cup INTEGER, revenue INTEGER,
+  item TEXT, item_count INTEGER, unit_price INTEGER, revenue INTEGER,
   customer TEXT, sugar_level TEXT
 );
 CREATE TABLE divisions (
@@ -110,8 +110,8 @@ function insertStmt(
 const SEED = [
   insertStmt(
     'cha_stall',
-    ['id', 'sale_date', 'day_name', 'shift', 'item', 'cups', 'price_per_cup', 'revenue', 'customer', 'sugar_level'],
-    CHA_SALES.map((s) => [s.id, s.date, s.day, s.shift, s.item, s.cups, s.price, s.revenue, s.customer, s.sugar]),
+    ['id', 'sale_date', 'day_name', 'shift', 'item', 'item_count', 'unit_price', 'revenue', 'customer', 'sugar_level'],
+    CHA_SALES.map((s) => [s.id, s.date, s.day, s.shift, s.item, s.itemCount, s.unitPrice, s.revenue, s.customer, s.sugar]),
   ),
   insertStmt(
     'divisions',
@@ -179,9 +179,114 @@ async function getDatabase(): Promise<Database> {
   return dbPromise;
 }
 
+/**
+ * The ledger originally called its quantity `cups` and its price `price_per_cup`.
+ * Old bookmarks and queries must keep working after the clearer rename, so we
+ * translate those two identifiers outside comments and string literals.
+ */
+export function normalizeLegacyColumns(sql: string): string {
+  let out = '';
+  let i = 0;
+  while (i < sql.length) {
+    const ch = sql[i];
+
+    // Leave comments untouched.
+    if (ch === '-' && sql[i + 1] === '-') {
+      const end = sql.indexOf('\n', i);
+      const stop = end === -1 ? sql.length : end;
+      out += sql.slice(i, stop);
+      i = stop;
+      continue;
+    }
+    if (ch === '/' && sql[i + 1] === '*') {
+      const end = sql.indexOf('*/', i + 2);
+      const stop = end === -1 ? sql.length : end + 2;
+      out += sql.slice(i, stop);
+      i = stop;
+      continue;
+    }
+
+    // Leave string / quoted identifiers untouched (including doubled quotes).
+    if (ch === "'" || ch === '"' || ch === '`') {
+      let j = i + 1;
+      while (j < sql.length) {
+        if (sql[j] === ch) {
+          if (sql[j + 1] === ch) { j += 2; continue; }
+          j += 1;
+          break;
+        }
+        j += 1;
+      }
+      out += sql.slice(i, j);
+      i = j;
+      continue;
+    }
+
+    // Translate bare identifiers only.
+    if (/[A-Za-z_]/.test(ch)) {
+      let j = i + 1;
+      while (j < sql.length && /[A-Za-z0-9_]/.test(sql[j])) j += 1;
+      const word = sql.slice(i, j);
+      const lower = word.toLowerCase();
+      out += lower === 'cups' ? 'item_count' : lower === 'price_per_cup' ? 'unit_price' : word;
+      i = j;
+      continue;
+    }
+
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+/**
+ * Lesson validators need to see string literals (e.g. `WHERE item = 'Cha'`)
+ * but must not be fooled by keywords hidden in comments. `stripLiterals`
+ * erases the values, so validation uses this comment-only version instead.
+ */
+export function stripComments(sql: string): string {
+  const normalized = normalizeLegacyColumns(sql);
+  let out = '';
+  let i = 0;
+  while (i < normalized.length) {
+    const ch = normalized[i];
+
+    if (ch === '-' && normalized[i + 1] === '-') {
+      const end = normalized.indexOf('\n', i);
+      i = end === -1 ? normalized.length : end;
+      out += ' ';
+      continue;
+    }
+    if (ch === '/' && normalized[i + 1] === '*') {
+      const end = normalized.indexOf('*/', i + 2);
+      i = end === -1 ? normalized.length : end + 2;
+      out += ' ';
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === '`') {
+      let j = i + 1;
+      while (j < normalized.length) {
+        if (normalized[j] === ch) {
+          if (normalized[j + 1] === ch) { j += 2; continue; }
+          j += 1;
+          break;
+        }
+        j += 1;
+      }
+      out += normalized.slice(i, j);
+      i = j;
+      continue;
+    }
+
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
 /** Remove comments and string literals so we can safely inspect statement structure. */
 export function stripLiterals(sql: string): string {
-  return sql
+  return normalizeLegacyColumns(sql)
     .replace(/--[^\n]*/g, ' ')
     .replace(/\/\*[\s\S]*?\*\//g, ' ')
     .replace(/'(?:''|[^'])*'/g, "''")
@@ -193,7 +298,8 @@ export async function executeQuery(sql: string): Promise<QueryOutcome> {
   const trimmed = sql.trim().replace(/;+\s*$/, '');
   if (!trimmed) return { ok: false, code: 'empty', error: 'Write a SQL query first.' };
 
-  const structure = stripLiterals(trimmed);
+  const runnable = normalizeLegacyColumns(trimmed);
+  const structure = stripLiterals(runnable);
   if (/;/.test(structure)) {
     return { ok: false, code: 'multiple-statements', error: 'Please run one statement at a time.' };
   }
@@ -217,7 +323,7 @@ export async function executeQuery(sql: string): Promise<QueryOutcome> {
 
   try {
     const db = await getDatabase();
-    const results = db.exec(trimmed);
+    const results = db.exec(runnable);
     if (results.length === 0) {
       return { ok: true, result: { columns: [], values: [] } };
     }

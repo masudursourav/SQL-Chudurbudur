@@ -46,7 +46,7 @@ import {
   PalmMotif,
   PosterBurst,
 } from '@/components/game/bangla-decor';
-import { executeQuery, stripLiterals, type QueryErrorCode, type QueryResult } from '@/lib/db';
+import { executeQuery, stripComments, type QueryErrorCode, type QueryResult } from '@/lib/db';
 import { playFailedAudio, playSuccessAudio, playWriteQueryAudio } from '@/lib/audio';
 import { LEVELS, STORY_ARCS, type StoryArc } from '@/lib/levels';
 import { TABLES_INFO } from '@/lib/schema';
@@ -126,6 +126,7 @@ export default function Home() {
   const [loaded, setLoaded] = useState(false);
   const [bootError, setBootError] = useState<string | null>(null);
   const [name, setName] = useState('');
+  const [certIssuedAt, setCertIssuedAt] = useState('');
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
   const level = useMemo(() => LEVELS.find((l) => l.id === levelId) ?? LEVELS[0], [levelId]);
@@ -137,6 +138,12 @@ export default function Home() {
   const isDone = (id: number) => completed.includes(id);
   const allDone = completed.length === LEVELS.length;
   const progress = Math.round((completed.length / LEVELS.length) * 100);
+
+  // Freeze the issue date once the journey is complete so editing the name on
+  // the certificate doesn't change its date or verification ID.
+  useEffect(() => {
+    if (allDone && !certIssuedAt) setCertIssuedAt(new Date().toISOString());
+  }, [allDone, certIssuedAt]);
 
   useEffect(() => {
     try {
@@ -190,7 +197,7 @@ export default function Home() {
       return;
     }
     setResult(out.result);
-    const pass = out.result.columns.length > 0 && level.validate(out.result, stripLiterals(query));
+    const pass = out.result.columns.length > 0 && level.validate(out.result, stripComments(query));
     setVerdict(pass ? 'correct' : 'incorrect');
     if (pass) {
       playSuccessAudio();
@@ -247,6 +254,7 @@ export default function Home() {
     if (!window.confirm('Reset all progress and start the journey over?')) return;
     setCompleted([]);
     setName('');
+    setCertIssuedAt('');
     setQuery('');
     setResult(null);
     setPreviewName(null);
@@ -275,7 +283,7 @@ export default function Home() {
     return (
       <CertificateCard
         name={name}
-        completedAt={new Date().toISOString()}
+        completedAt={certIssuedAt || new Date().toISOString()}
         onClose={() => setShowCert(false)}
         onNameChange={setName}
       />

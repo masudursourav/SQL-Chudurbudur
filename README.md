@@ -90,9 +90,10 @@ LIMIT 5;
 ## Notes
 
 - The dataset is **synthetic** and inspired by real trends from BBS, Bangladesh Bank, IOM DTM, and data.gov.bd. Swap in real CSVs for production use.
-- Progress is saved to `localStorage`.
+- Progress is saved to `localStorage` (existing saves keep working — no key or level-ID changes).
+- The cha-stall quantity/price columns are now `item_count` and `unit_price`. Old queries using `cups` / `price_per_cup` are translated automatically, so bookmarks and saved snippets still run.
 - Only read-only `SELECT` / `WITH` queries are allowed in the sandbox.
-- The certificate has a **Print / Save PDF** button.
+- The certificate can be **printed / saved as PDF**, **downloaded as a shareable PNG**, or shared straight from the device. It carries a deterministic verification ID.
 
 ## Inspiration
 

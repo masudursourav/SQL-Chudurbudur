@@ -195,55 +195,55 @@ export const LEVELS: Level[] = [
     concept: "SELECT columns",
     title: "What Did We Sell?",
     titleBn: "কী বেচলাম?",
-    story: "Show the item and the cups for every sale.",
-    storyBn: "প্রতিটা বিক্রির পণ্যের নাম আর কাপের সংখ্যা দেখিয়ে দে।",
+    story: "Show the item and how many were sold for every sale.",
+    storyBn: "প্রতিটা বিক্রির পণ্যের নাম আর কতটি বেচা হয়েছে দেখিয়ে দে।",
     guide: "Chachchu",
     guideBn: "চাচ্চু",
     guideRole: "Cha stall owner · Dhaka",
     guideRoleBn: "চায়ের দোকানের মালিক",
     guideEmoji: "👴",
     scene:
-      "“A customer once asked to see the whole counter,” Chachchu said. “Showed him everything. Then he complained it was too much. People are complicated. Just name the columns you need: `item`, `cups`, separated by a comma.”",
+      "“A customer once asked to see the whole counter,” Chachchu said. “Showed him everything. Then he complained it was too much. People are complicated. Just name the columns you need: `item`, `item_count`, separated by a comma.”",
     sceneBn:
-      "“এক কাস্টমার একবার পুরো কাউন্টার দেখতে চাইল,” চাচ্চু বললেন। “সব দেখানোর পর বলে, এত কিছু দেখতে চাইনি! মানুষকে খুশি করা কঠিন। যা দরকার শুধু সেই column-এর নাম লেখো—`item`, `cups`; মাঝখানে comma।”",
+      "“এক কাস্টমার একবার পুরো কাউন্টার দেখতে চাইল,” চাচ্চু বললেন। “সব দেখানোর পর বলে, এত কিছু দেখতে চাইনি! মানুষকে খুশি করা কঠিন। যা দরকার শুধু সেই column-এর নাম লেখো—`item`, `item_count`; মাঝখানে comma।”",
     example: {
-      sql: "SELECT item, price_per_cup FROM cha_stall LIMIT 4;",
+      sql: "SELECT item, unit_price FROM cha_stall LIMIT 4;",
       note: "The comma separates columns. The result has exactly two columns, in the order you wrote them.",
     },
-    hint: "SELECT item, cups FROM cha_stall;",
-    solution: "SELECT item, cups FROM cha_stall;",
+    hint: "SELECT item, item_count FROM cha_stall;",
+    solution: "SELECT item, item_count FROM cha_stall;",
     tables: ["cha_stall"],
     validate: (r, s) =>
       !/SELECT\s+\*/i.test(s) &&
       r.values.length === 14 &&
       r.columns.length === 2 &&
       col(r, "item") >= 0 &&
-      col(r, "cups") >= 0,
+      col(r, "item_count") >= 0,
   },
   {
     id: 3,
     arcId: "notebook",
     division: "Dhaka",
     concept: "WHERE · numbers",
-    title: "The Busy Cups",
-    titleBn: "ব্যস্ত কাপ",
-    story: "Find the sales with more than ten cups.",
-    storyBn: "দশ কাপের বেশি যেসব বিক্রি হয়েছে, সেগুলো বের কর।",
+    title: "The Busy Counter",
+    titleBn: "ব্যস্ত কাউন্টার",
+    story: "Find the sales with more than ten items.",
+    storyBn: "দশটির বেশি পণ্য যেসব বিক্রিতে হয়েছে, সেগুলো বের কর।",
     guide: "Chachchu",
     guideBn: "চাচ্চু",
     guideRole: "Cha stall owner · Dhaka",
     guideRoleBn: "চায়ের দোকানের মালিক",
     guideEmoji: "👴",
     scene:
-      "“I can hear the rush before it reaches the stall,” Chachchu said. “But I don't run the accounts by guessing. `WHERE cups > 10` shows sales above ten cups. The quiet mornings can stay quiet.”",
+      "“I can hear the rush before it reaches the stall,” Chachchu said. “But I don't run the accounts by guessing. `WHERE item_count > 10` shows sales above ten items. The quiet mornings can stay quiet.”",
     sceneBn:
-      "“ভিড় আসার আগেই টের পাই, বেটা। কিন্তু হিসাব আন্দাজে রাখি না। `WHERE cups > 10` দিলে দশ কাপের বেশি বিক্রিগুলো আসবে। বাকি শান্ত সকালগুলো থাক—ওগুলো এমনিতেই চুপচাপ।”",
+      "“ভিড় আসার আগেই টের পাই, বেটা। কিন্তু হিসাব আন্দাজে রাখি না। `WHERE item_count > 10` দিলে দশটির বেশি বিক্রিগুলো আসবে। বাকি শান্ত সকালগুলো থাক—ওগুলো এমনিতেই চুপচাপ।”",
     example: {
-      sql: "SELECT item, cups FROM cha_stall WHERE cups > 8;",
-      note: "Only rows where cups is greater than 8 survive. Change the number and watch the list move.",
+      sql: "SELECT item, item_count FROM cha_stall WHERE item_count > 8;",
+      note: "Only rows where item_count is greater than 8 survive. Change the number and watch the list move.",
     },
-    hint: "WHERE cups > 10",
-    solution: "SELECT item, cups FROM cha_stall WHERE cups > 10;",
+    hint: "WHERE item_count > 10",
+    solution: "SELECT item, item_count FROM cha_stall WHERE item_count > 10;",
     tables: ["cha_stall"],
     validate: (r, s) => />\s*10/.test(s) && r.values.length === 5,
   },
@@ -266,13 +266,14 @@ export const LEVELS: Level[] = [
     sceneBn:
       "“সবাই চা চায়—চিনি কম, দুধ বেশি, আদা একটু…” চাচ্চু দীর্ঘশ্বাস ফেললেন। “SQL-এ text-এর জন্য single quote লাগে। `WHERE item = 'Cha'`। অন্তত ডাটাবেস কথা শোনে!”",
     example: {
-      sql: "SELECT customer, cups FROM cha_stall WHERE item = 'Singara';",
+      sql: "SELECT customer, item_count FROM cha_stall WHERE item = 'Singara';",
       note: "Text values need single quotes; numbers do not. Swap Singara for Cha in your answer.",
     },
     hint: "WHERE item = 'Cha'",
-    solution: "SELECT customer, cups FROM cha_stall WHERE item = 'Cha';",
+    solution: "SELECT customer, item_count FROM cha_stall WHERE item = 'Cha';",
     tables: ["cha_stall"],
-    validate: (r, s) => /=\s*'cha'/i.test(s) && r.values.length === 6,
+    validate: (r, s) =>
+      /=\s*'cha'/i.test(s) && r.columns.length === 2 && r.values.length === 6,
   },
   {
     id: 5,
@@ -319,9 +320,9 @@ export const LEVELS: Level[] = [
     guideRoleBn: "চায়ের দোকানের মালিক",
     guideEmoji: "👴",
     scene:
-      "“When a regular orders twenty cups, the whole stall turns around,” Chachchu said. “Use `DESC`, then `LIMIT 3`. The top three sales. Life's memorable moments? Maybe three, if you're lucky.”",
+      "“When a regular orders twenty items, the whole stall turns around,” Chachchu said. “Use `DESC`, then `LIMIT 3`. The top three sales. Life's memorable moments? Maybe three, if you're lucky.”",
     sceneBn:
-      "“নিয়মিত কাস্টমার একসাথে বিশ কাপ চাইলে পুরো দোকান তাকায়,” চাচ্চু বললেন। “`DESC`, তারপর `LIMIT 3`—সেরা তিনটা বিক্রি। জীবনের মনে রাখার মতো মুহূর্তও বড়জোর তিনটা, ভাগ্য ভালো হলে।”",
+      "“নিয়মিত কাস্টমার একসাথে বিশটি পণ্য চাইলে পুরো দোকান তাকায়,” চাচ্চু বললেন। “`DESC`, তারপর `LIMIT 3`—সেরা তিনটা বিক্রি। জীবনের মনে রাখার মতো মুহূর্তও বড়জোর তিনটা, ভাগ্য ভালো হলে।”",
     example: {
       sql: "SELECT customer, revenue FROM cha_stall ORDER BY revenue DESC LIMIT 5;",
       note: "DESC puts the biggest first. LIMIT always comes at the very end.",
@@ -343,24 +344,24 @@ export const LEVELS: Level[] = [
     concept: "WHERE · another column",
     title: "Cheap Sells Fast",
     titleBn: "সস্তা বেশি বেচা",
-    story: "Find the sales where a cup costs less than 20 taka.",
-    storyBn: "যেসব বিক্রিতে প্রতি কাপের দাম ২০ টাকার কম, সেগুলো বের কর।",
+    story: "Find the sales where an item costs less than 20 taka.",
+    storyBn: "যেসব বিক্রিতে প্রতি পণ্যের দাম ২০ টাকার কম, সেগুলো বের কর।",
     guide: "Chachchu",
     guideBn: "চাচ্চু",
     guideRole: "Cha stall owner · Dhaka",
     guideRoleBn: "চায়ের দোকানের মালিক",
     guideEmoji: "👴",
     scene:
-      "“Tea keeps this stall alive. But cheap deals bring people back,” Chachchu said. “Use `WHERE price_per_cup < 20`. Less than twenty taka. Simple.”",
+      "“Tea keeps this stall alive. But cheap deals bring people back,” Chachchu said. “Use `WHERE unit_price < 20`. Less than twenty taka. Simple.”",
     sceneBn:
-      "“চা দোকানটা চালায়, আর সস্তা দাম কাস্টমার ফেরত আনে,” চাচ্চু বললেন। “`WHERE price_per_cup < 20` দাও—বিশ টাকার কম দামের বিক্রিগুলো পেয়ে যাবে। সোজা হিসাব।”",
+      "“চা দোকানটা চালায়, আর সস্তা দাম কাস্টমার ফেরত আনে,” চাচ্চু বললেন। “`WHERE unit_price < 20` দাও—বিশ টাকার কম দামের বিক্রিগুলো পেয়ে যাবে। সোজা হিসাব।”",
     example: {
-      sql: "SELECT item, price_per_cup FROM cha_stall WHERE cups > 5;",
+      sql: "SELECT item, unit_price FROM cha_stall WHERE unit_price < 15;",
       note: "The < sign finds values below a number. It works on any numeric column.",
     },
-    hint: "WHERE price_per_cup < 20",
+    hint: "WHERE unit_price < 20",
     solution:
-      "SELECT item, price_per_cup FROM cha_stall WHERE price_per_cup < 20;",
+      "SELECT item, unit_price FROM cha_stall WHERE unit_price < 20;",
     tables: ["cha_stall"],
     validate: (r, s) => /<\s*20/.test(s) && r.values.length === 9,
   },
@@ -372,9 +373,9 @@ export const LEVELS: Level[] = [
     title: "The Evening Rush",
     titleBn: "সন্ধ্যার ভিড়",
     story:
-      "Keep the sales where a cup costs under 20 taka, then show the top three by revenue.",
+      "Keep the sales where an item costs under 20 taka, then show the top three by revenue.",
     storyBn:
-      "প্রতি কাপ ২০ টাকার কম এমন বিক্রিগুলো রাখ, তারপর আয় অনুযায়ী টপ তিনটা দেখাও।",
+      "প্রতি পণ্য ২০ টাকার কম এমন বিক্রিগুলো রাখ, তারপর আয় অনুযায়ী টপ তিনটা দেখাও।",
     guide: "Chachchu",
     guideBn: "চাচ্চু",
     guideRole: "Cha stall owner · Dhaka",
@@ -388,9 +389,9 @@ export const LEVELS: Level[] = [
       sql: "SELECT customer, revenue FROM cha_stall WHERE item = 'Cha' ORDER BY revenue DESC LIMIT 2;",
       note: "Read left to right: filter, then sort, then limit. SQL follows the order you write.",
     },
-    hint: "WHERE price_per_cup < 20 ORDER BY revenue DESC LIMIT 3",
+    hint: "WHERE unit_price < 20 ORDER BY revenue DESC LIMIT 3",
     solution:
-      "SELECT customer, revenue FROM cha_stall WHERE price_per_cup < 20 ORDER BY revenue DESC LIMIT 3;",
+      "SELECT customer, revenue FROM cha_stall WHERE unit_price < 20 ORDER BY revenue DESC LIMIT 3;",
     tables: ["cha_stall"],
     validate: (r, s) =>
       /<\s*20/.test(s) &&
@@ -742,7 +743,8 @@ LIMIT 1;`,
     hint: "WHERE name = 'Bay Exports'",
     solution: "SELECT * FROM garment_factories WHERE name = 'Bay Exports';",
     tables: ["garment_factories"],
-    validate: (r, s) => /=\s*'bay exports'/i.test(s) && r.values.length === 1,
+    validate: (r, s) =>
+      /=\s*'bay exports'/i.test(s) && has(r, "bay exports") && r.values.length === 1,
   },
   {
     id: 20,
@@ -1077,7 +1079,8 @@ LIMIT 1;`,
     solution:
       "SELECT month, country, usd_amount FROM remittance_2026 WHERE country = 'UAE';",
     tables: ["remittance_2026"],
-    validate: (r, s) => /=\s*'uae'/i.test(s) && r.values.length === 3,
+    validate: (r, s) =>
+      /=\s*'uae'/i.test(s) && has(r, "uae") && r.values.length === 3,
   },
   {
     id: 31,
@@ -1193,7 +1196,8 @@ LIMIT 1;`,
     solution:
       "SELECT service_name, ministry FROM e_services WHERE digital_status = 'Live';",
     tables: ["e_services"],
-    validate: (r, s) => /=\s*'live'/i.test(s) && r.values.length === 5,
+    validate: (r, s) =>
+      /=\s*'live'/i.test(s) && /digital_status/i.test(s) && r.values.length === 5,
   },
   {
     id: 35,

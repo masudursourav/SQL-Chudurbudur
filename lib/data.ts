@@ -6,20 +6,20 @@
 
 /** The cha-stall ledger used by Chapter I — a beginner-friendly world. */
 export const CHA_SALES = [
-  { id: 1, date: '2026-10-01', day: 'Thursday', shift: 'morning', item: 'Cha', cups: 12, price: 10, revenue: 120, customer: 'Rahim', sugar: 'medium' },
-  { id: 2, date: '2026-10-01', day: 'Thursday', shift: 'morning', item: 'Singara', cups: 8, price: 15, revenue: 120, customer: 'Karim', sugar: 'none' },
-  { id: 3, date: '2026-10-01', day: 'Thursday', shift: 'morning', item: 'Samocha', cups: 6, price: 20, revenue: 120, customer: 'Sumi', sugar: 'none' },
-  { id: 4, date: '2026-10-01', day: 'Thursday', shift: 'evening', item: 'Cha', cups: 15, price: 10, revenue: 150, customer: 'Rahim', sugar: 'sweet' },
-  { id: 5, date: '2026-10-02', day: 'Friday', shift: 'evening', item: 'Bread Omelette', cups: 5, price: 30, revenue: 150, customer: 'Tanvir', sugar: 'none' },
-  { id: 6, date: '2026-10-02', day: 'Friday', shift: 'morning', item: 'Cha', cups: 9, price: 10, revenue: 90, customer: 'Golapi', sugar: 'medium' },
-  { id: 7, date: '2026-10-02', day: 'Friday', shift: 'evening', item: 'Singara', cups: 10, price: 15, revenue: 150, customer: 'Jamai Babu', sugar: 'none' },
-  { id: 8, date: '2026-10-03', day: 'Saturday', shift: 'evening', item: 'Cha', cups: 18, price: 10, revenue: 180, customer: 'Hero Alam', sugar: 'sweet' },
-  { id: 9, date: '2026-10-03', day: 'Saturday', shift: 'morning', item: 'Samocha', cups: 7, price: 20, revenue: 140, customer: 'Mama', sugar: 'none' },
-  { id: 10, date: '2026-10-03', day: 'Saturday', shift: 'morning', item: 'Cha', cups: 11, price: 10, revenue: 110, customer: 'Hena', sugar: 'medium' },
-  { id: 11, date: '2026-10-04', day: 'Sunday', shift: 'evening', item: 'Singara', cups: 4, price: 15, revenue: 60, customer: 'Rani', sugar: 'none' },
-  { id: 12, date: '2026-10-04', day: 'Sunday', shift: 'evening', item: 'Cha', cups: 20, price: 10, revenue: 200, customer: 'Raja Saheb', sugar: 'sweet' },
-  { id: 13, date: '2026-10-04', day: 'Sunday', shift: 'evening', item: 'Bread Omelette', cups: 6, price: 30, revenue: 180, customer: 'Chachchu', sugar: 'none' },
-  { id: 14, date: '2026-10-05', day: 'Monday', shift: 'morning', item: 'Samocha', cups: 9, price: 20, revenue: 180, customer: 'Bouma', sugar: 'none' },
+  { id: 1, date: '2026-10-01', day: 'Thursday', shift: 'morning', item: 'Cha', itemCount: 12, unitPrice: 10, revenue: 120, customer: 'Rahim', sugar: 'medium' },
+  { id: 2, date: '2026-10-01', day: 'Thursday', shift: 'morning', item: 'Singara', itemCount: 8, unitPrice: 15, revenue: 120, customer: 'Karim', sugar: 'none' },
+  { id: 3, date: '2026-10-01', day: 'Thursday', shift: 'morning', item: 'Samocha', itemCount: 6, unitPrice: 20, revenue: 120, customer: 'Sumi', sugar: 'none' },
+  { id: 4, date: '2026-10-01', day: 'Thursday', shift: 'evening', item: 'Cha', itemCount: 15, unitPrice: 10, revenue: 150, customer: 'Rahim', sugar: 'sweet' },
+  { id: 5, date: '2026-10-02', day: 'Friday', shift: 'evening', item: 'Bread Omelette', itemCount: 5, unitPrice: 30, revenue: 150, customer: 'Tanvir', sugar: 'none' },
+  { id: 6, date: '2026-10-02', day: 'Friday', shift: 'morning', item: 'Cha', itemCount: 9, unitPrice: 10, revenue: 90, customer: 'Golapi', sugar: 'medium' },
+  { id: 7, date: '2026-10-02', day: 'Friday', shift: 'evening', item: 'Singara', itemCount: 10, unitPrice: 15, revenue: 150, customer: 'Jamai Babu', sugar: 'none' },
+  { id: 8, date: '2026-10-03', day: 'Saturday', shift: 'evening', item: 'Cha', itemCount: 18, unitPrice: 10, revenue: 180, customer: 'Hero Alam', sugar: 'sweet' },
+  { id: 9, date: '2026-10-03', day: 'Saturday', shift: 'morning', item: 'Samocha', itemCount: 7, unitPrice: 20, revenue: 140, customer: 'Mama', sugar: 'none' },
+  { id: 10, date: '2026-10-03', day: 'Saturday', shift: 'morning', item: 'Cha', itemCount: 11, unitPrice: 10, revenue: 110, customer: 'Hena', sugar: 'medium' },
+  { id: 11, date: '2026-10-04', day: 'Sunday', shift: 'evening', item: 'Singara', itemCount: 4, unitPrice: 15, revenue: 60, customer: 'Rani', sugar: 'none' },
+  { id: 12, date: '2026-10-04', day: 'Sunday', shift: 'evening', item: 'Cha', itemCount: 20, unitPrice: 10, revenue: 200, customer: 'Raja Saheb', sugar: 'sweet' },
+  { id: 13, date: '2026-10-04', day: 'Sunday', shift: 'evening', item: 'Bread Omelette', itemCount: 6, unitPrice: 30, revenue: 180, customer: 'Chachchu', sugar: 'none' },
+  { id: 14, date: '2026-10-05', day: 'Monday', shift: 'morning', item: 'Samocha', itemCount: 9, unitPrice: 20, revenue: 180, customer: 'Bouma', sugar: 'none' },
 ] as const;
 
 export const DIVISIONS = [

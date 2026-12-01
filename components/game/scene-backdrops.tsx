@@ -29,7 +29,7 @@ export function ChaStallScene({ className = '' }: Props) {
           {Array.from({ length: 16 }, (_, i) => <line key={i} x1={i * 55} y1="0" x2={i * 55 - 20} y2="46" />)}
         </g>
         <rect y="40" width="800" height="8" fill={wood} />
-        {/* hanging cups */}
+        {/* hanging tea mugs */}
         <g fill="#f3e7c8" stroke={ink} strokeWidth="1.5">
           {[80, 140, 200, 660, 720].map((x) => (
             <g key={x}>
@@ -438,7 +438,7 @@ export function TraditionalWatermark({ arcId, className = '' }: { arcId: string;
   let motif: React.ReactNode = null;
 
   switch (arcId) {
-    case 'notebook': // cha stall — cups & mango leaves
+    case 'notebook': // cha stall — item counts & mango leaves
       motif = (
         <g fill="none" stroke="#8b5a2b" strokeWidth="1.4">
           <path d="M6 14 L8 26 L20 26 L22 14Z" />
