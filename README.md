@@ -93,6 +93,7 @@ LIMIT 5;
 - Progress is saved to `localStorage` (existing saves keep working — no key or level-ID changes).
 - The cha-stall quantity/price columns are now `item_count` and `unit_price`. Old queries using `cups` / `price_per_cup` are translated automatically, so bookmarks and saved snippets still run.
 - Only read-only `SELECT` / `WITH` queries are allowed in the sandbox.
+- Grading checks the **result values**, not the exact SQL text — different operators, aliases and row order are fine. Guessing with `LIMIT` still fails unless the rows actually match.
 - The certificate can be **printed / saved as PDF**, **downloaded as a shareable PNG**, or shared straight from the device. It carries a deterministic verification ID.
 
 ## Inspiration

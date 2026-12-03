@@ -47,12 +47,14 @@ import {
   PosterBurst,
 } from '@/components/game/bangla-decor';
 import { executeQuery, stripComments, type QueryErrorCode, type QueryResult } from '@/lib/db';
+import { getExpectedResult, isCorrectAnswer } from '@/lib/answers';
 import { playFailedAudio, playSuccessAudio, playWriteQueryAudio } from '@/lib/audio';
 import { LEVELS, STORY_ARCS, type StoryArc } from '@/lib/levels';
 import { TABLES_INFO } from '@/lib/schema';
 import { cn } from '@/lib/utils';
 
 const STORAGE_KEY = 'ddq-progress-v2';
+const PREFS_KEY = 'ddq-prefs-v1';
 const ERROR_LABELS: Record<QueryErrorCode, string> = {
   empty: 'Empty query',
   'multiple-statements': 'Multiple statements',
@@ -127,6 +129,7 @@ export default function Home() {
   const [bootError, setBootError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [certIssuedAt, setCertIssuedAt] = useState('');
+  const [incorrectNote, setIncorrectNote] = useState<string | null>(null);
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
   const level = useMemo(() => LEVELS.find((l) => l.id === levelId) ?? LEVELS[0], [levelId]);
@@ -157,6 +160,10 @@ export default function Home() {
         if (typeof saved.name === 'string') setName(saved.name);
       }
     } catch { /* ignore */ }
+    try {
+      const savedLang = localStorage.getItem(PREFS_KEY);
+      if (savedLang === 'en' || savedLang === 'bn') setLang(savedLang);
+    } catch { /* ignore */ }
     setLoaded(true);
     executeQuery('SELECT 1 AS ok').then((out) => {
       if (out.ok) setReady(true); else setBootError(out.error);
@@ -167,6 +174,12 @@ export default function Home() {
     if (!loaded) return; // don't overwrite saved progress before it has loaded
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ done: completed, name }));
   }, [completed, name, loaded]);
+
+  // Preferences live in their own key — progress saves are never touched.
+  useEffect(() => {
+    if (!loaded) return;
+    try { localStorage.setItem(PREFS_KEY, lang); } catch { /* ignore */ }
+  }, [lang, loaded]);
 
   useEffect(() => {
     document.documentElement.lang = lang === 'bn' ? 'bn' : 'en';
@@ -183,6 +196,7 @@ export default function Home() {
 
   const run = useCallback(async () => {
     setVerdict('idle');
+    setIncorrectNote(null);
     setShowHint(false);
     setError(null);
     setErrorCode(null);
@@ -197,15 +211,35 @@ export default function Home() {
       return;
     }
     setResult(out.result);
-    const pass = out.result.columns.length > 0 && level.validate(out.result, stripComments(query));
+    const pass = await isCorrectAnswer(level, out.result, stripComments(query));
     setVerdict(pass ? 'correct' : 'incorrect');
     if (pass) {
       playSuccessAudio();
       setCompleted((prev) => (prev.includes(level.id) ? prev : [...prev, level.id]));
     } else {
+      const expected = await getExpectedResult(level);
+      if (expected) {
+        const wantCols = expected.columns.length;
+        const gotCols = out.result.columns.length;
+        const wantRows = expected.values.length;
+        const gotRows = out.result.values.length;
+        if (wantCols !== gotCols) {
+          setIncorrectNote(lang === 'bn'
+            ? `এই mission-এ ${wantCols} টি column দরকার; তোমার query-তে আছে ${gotCols} টি।`
+            : `This mission needs ${wantCols} column${wantCols === 1 ? '' : 's'}; your query shows ${gotCols}.`);
+        } else if (wantRows !== gotRows) {
+          setIncorrectNote(lang === 'bn'
+            ? `আশা করা হয়েছে ${wantRows} টি row, কিন্তু এসেছে ${gotRows} টি — filterটা মিলিয়ে দেখো।`
+            : `Expected ${wantRows} row${wantRows === 1 ? '' : 's'}, but your query returned ${gotRows}. Check the filter.`);
+        } else {
+          setIncorrectNote(lang === 'bn'
+            ? 'কাঠামো ঠিক আছে — field note-এর সঙ্গে ডেটার মান মিলিয়ে দেখো।'
+            : 'The shape looks right — compare the actual values with the field note.');
+        }
+      }
       playFailedAudio();
     }
-  }, [query, level]);
+  }, [query, level, lang]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -226,7 +260,12 @@ export default function Home() {
     setError(null);
     setErrorCode(null);
     setVerdict('idle');
+    setIncorrectNote(null);
     setShowHint(false);
+    // On desktop, land the cursor in the editor so the next dispatch can be typed immediately.
+    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches) {
+      window.setTimeout(() => editorRef.current?.focus(), 0);
+    }
   };
 
   const visitRegion = (region: Region) => {
@@ -251,7 +290,10 @@ export default function Home() {
   };
 
   const resetAll = () => {
-    if (!window.confirm('Reset all progress and start the journey over?')) return;
+    const message = lang === 'bn'
+      ? 'সব অগ্রগতি মুছে নতুন করে শুরু করবেন?'
+      : 'Reset all progress and start the journey over?';
+    if (!window.confirm(message)) return;
     setCompleted([]);
     setName('');
     setCertIssuedAt('');
@@ -261,6 +303,7 @@ export default function Home() {
     setError(null);
     setErrorCode(null);
     setVerdict('idle');
+    setIncorrectNote(null);
     setLevelId(1);
     setShowCert(false);
     localStorage.removeItem(STORAGE_KEY);
@@ -375,7 +418,20 @@ export default function Home() {
               {REGIONS.map((region) => {
                 const status = regionStatus(region);
                 return (
-                  <g key={region.key} onClick={() => visitRegion(region)} className="cursor-pointer">
+                  <g
+                    key={region.key}
+                    onClick={() => visitRegion(region)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        visitRegion(region);
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${region.key} — ${regionStatus(region)}, ${region.levels.filter((id) => isDone(id)).length}/${region.levels.length} dispatches`}
+                    className="cursor-pointer focus:outline-none"
+                  >
                     <polygon
                       points={region.points}
                       fill={status === 'done' ? '#2a9d8f' : status === 'current' ? '#e63946' : '#d9cfae'}
@@ -728,7 +784,14 @@ export default function Home() {
             {verdict === 'incorrect' && (
               <div className="mb-4 flex items-start gap-2 rounded border-2 border-[#b45309] bg-[#fff3cf] px-4 py-3 text-xs font-medium text-[#7c4a12]">
                 <CircleHelp className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                The query ran, but the evidence doesn’t answer the mission yet. Compare with the field note above.
+                <div>
+                  <div>
+                    {lang === 'bn'
+                      ? 'Query চলেছে, কিন্তু এখনো mission-এর উত্তর মিলছে না।'
+                      : 'The query ran, but the evidence doesn’t answer the mission yet.'}
+                  </div>
+                  {incorrectNote && <div className="mt-1 font-semibold text-[#8a4a12]">{incorrectNote}</div>}
+                </div>
               </div>
             )}
             {verdict === 'correct' && (
@@ -808,6 +871,16 @@ export default function Home() {
           </div>
         </main>
       </div>
+
+      {/* Mobile learners can still reach their certificate after a reload. */}
+      {allDone && (
+        <button
+          onClick={() => setShowCert(true)}
+          className="fixed bottom-4 right-4 z-20 flex items-center gap-1.5 rounded-full border-[3px] border-[#2b1d16] bg-[#f4c542] px-3 py-2 text-xs font-extrabold text-[#2b1d16] shadow-[3px_3px_0_0_#2b1d16] sm:hidden"
+        >
+          <Award className="h-4 w-4" /> Certificate
+        </button>
+      )}
 
       {/* ── Footer ─────────────────────────────────────────── */}
       <footer className="shrink-0 border-t-[6px] border-[#f4c542] bg-[#006a4e] px-4 py-5 text-white">
